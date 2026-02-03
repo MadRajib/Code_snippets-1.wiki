@@ -118,3 +118,84 @@ int main() {
     return 0;
 }
 ```
+
+# Splitwise
+
+```cpp
+enum class SplitType { EQUAL, EXACT, PERCENTAGE };
+
+struct User {
+    uint32_t id;
+    std::string name;
+};
+
+// Represents how much a specific user owes for a single expense
+struct Split {
+    uint32_t userId;
+    double amount; // The calculated share this user owes
+};
+
+class Expense {
+public:
+    uint32_t id;
+    double totalAmount;
+    uint32_t paidBy; // User ID who paid the bill
+    std::string description;
+    SplitType type;
+    std::vector<Split> userSplits;
+
+    // Logic to validate if splits add up to totalAmount
+    bool isValid() {
+        double sum = 0;
+        for (auto& s : userSplits) sum += s.amount;
+        return std::abs(sum - totalAmount) < 0.01;
+    }
+};
+
+class Group {
+public:
+    uint32_t id;
+    std::string groupName;
+    std::vector<uint32_t> members; // List of User IDs
+    std::vector<std::shared_ptr<Expense>> expenses;
+
+    // The current state of who owes what within this group
+    // Map key: UserId, Map value: (Map of OwedUserId -> Amount)
+    std::map<uint32_t, std::map<uint32_t, double>> balanceSheet;
+};
+```
+
+```cpp
+class SplitwiseService {
+public:
+    // Adds an expense and triggers balance re-calculation
+    void addExpense(uint32_t groupId, uint32_t payerId, double amount, 
+                    std::vector<uint32_t> participants) {
+        // 1. Create Expense Object
+        // 2. Persist to Database
+        // 3. Update Group Balances
+        // 4. Trigger Simplification Algorithm
+    }
+
+    // Returns a list of "Who owes Whom" after simplification
+    std::vector<Transaction> getSimplifiedDebts(uint32_t groupId) {
+        // Runs the Greedy Matching algorithm mentioned above
+    }
+
+    // Records a payment between two users
+    void settleUp(uint32_t fromId, uint32_t toId, double amount) {
+        // Decreases the debt between two users
+    }
+};
+```
+
+The Algorithm Logic:
+1. Calculate all Net Balances: Create a list of users. Some are positive (need to get $X), some are negative (need to pay $Y).
+1. Separate into two Heaps:
+  - Max-Heap of Creditors: (The person who needs the most money is at the top).
+  - Max-Heap of Debtors: (The person who owes the most money is at the top).
+1. The Matching:
+  - Take the top person from both heaps.
+  - "Settle" the smaller of the two amounts between them.
+  - Update their balances. If one becomes zero, remove them from their heap. If not, put them back with the remaining balance.
+  - Repeat until everyone is at zero.
