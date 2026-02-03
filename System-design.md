@@ -189,6 +189,21 @@ public:
 };
 ```
 
+The Net Balance Calculation
+
+The system doesn't just track "Who owes whom for this specific pizza." It tracks each user's **Net Change**.
+
+The Formula:
+
+$$\text{Net Balance}_u = \sum \text{Paid By } u - \sum \text{Share Of } u$$
+
+---
+
+Transaction Breakdown
+* **Step A:** You pay **$100** for a 4-person dinner.
+* **Step B:** Your personal "Share" is **$25**.
+* **Step C:** Your Net Balance increases by **+$75**. Everyone else's balance decreases by **-$25**.
+
 The Algorithm Logic:
 1. Calculate all Net Balances: Create a list of users. Some are positive (need to get $X), some are negative (need to pay $Y).
 1. Separate into two Heaps:
